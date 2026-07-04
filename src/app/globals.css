@@ -1,26 +1,203 @@
 @import "tailwindcss";
 
+/* Tokens da marca Quantifik — o DARK é o tema padrão do site (identidade principal);
+   o claro é opt-in pelo toggle da navbar. Paleta deriva do navy #102A43 do brief. */
 :root {
+  color-scheme: dark;
+  --background: #0a1626;
+  --surface: #122238;
+  --foreground: #e6edf5;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --accent: #c9a461;
+  --muted: #94a3b8;
+  --border: #23364f;
+  --glow-opacity: 0.11;
+}
+
+/* Tema claro: apenas quando o usuário escolhe no toggle (paleta original do docx) */
+:root[data-theme="light"] {
+  color-scheme: light;
   --background: #ffffff;
-  --foreground: #171717;
+  --surface: #f8fafc;
+  --foreground: #102a43;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --accent: #b08d57;
+  --muted: #334155;
+  --border: #e2e8f0;
+  /* Brilhos de fundo mais discretos sobre fundo branco */
+  --glow-opacity: 0.06;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-montserrat);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Números de métricas alinham em coluna (padrão de terminal financeiro) */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Animação de traçado das linhas do gráfico do hero */
+@keyframes chart-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chart-line {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: chart-draw 1.6s ease-out forwards;
+}
+
+.chart-line-delayed {
+  animation-delay: 0.3s;
+}
+
+/* Orbes de brilho difuso no fundo das sections (estética Quantzed).
+   Cor vem do bg-* aplicado no elemento; a "respiração" anima escala e opacidade. */
+.glow-orb {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: var(--glow-opacity);
+  animation: glow-breathe 9s ease-in-out infinite;
+}
+
+.glow-orb-slow {
+  animation-duration: 13s;
+  animation-delay: -4s;
+}
+
+@keyframes glow-breathe {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: var(--glow-opacity);
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: calc(var(--glow-opacity) * 1.6);
+  }
+}
+
+/* Hover com elevação e brilho nas bordas dos cards */
+.card-glow {
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.card-glow:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  box-shadow: 0 14px 40px -14px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+.card-glow-accent:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  box-shadow: 0 14px 40px -14px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* Sheen: faixa de luz que atravessa o botão periodicamente (bem sutil) */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.18),
+    transparent
+  );
+  transform: skewX(-20deg) translateX(-180%);
+  animation: btn-sheen-sweep 5.5s ease-in-out infinite;
+}
+
+/* Variante para botões de contorno: luz na cor do texto, ainda mais tímida */
+.btn-sheen-soft::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--foreground) 9%, transparent),
+    transparent
+  );
+  animation-delay: 1.2s;
+}
+
+@keyframes btn-sheen-sweep {
+  0% {
+    transform: skewX(-20deg) translateX(-180%);
+  }
+  38%,
+  100% {
+    transform: skewX(-20deg) translateX(480%);
+  }
+}
+
+/* Brilho nos botões primários */
+.btn-glow {
+  transition:
+    box-shadow 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.btn-glow:hover {
+  box-shadow: 0 0 28px -6px color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .chart-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .glow-orb {
+    animation: none;
+  }
+
+  .btn-sheen::before {
+    animation: none;
+    content: none;
+  }
+
+  .card-glow:hover {
+    transform: none;
+  }
 }
